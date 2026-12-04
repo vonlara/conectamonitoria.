@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ConectaMonitoria</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --aqua:#7FC8D2;--aqua-soft:#DDF1F4;--navy:#174A73;--ink:#0F2A3F;--muted:#4A6477;--line:#E2E8F0;
+  --page:#E6F4F6;--danger:#C62828;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0B1A24}}
+:root[data-theme="dark"]{--page:#0B1A24}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--page);font:400 15px/1.5 "DM Sans",system-ui,sans-serif;color:var(--ink);display:grid;place-items:center}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+button{font-family:inherit}
+.device{width:390px;height:844px;max-height:calc(100% - 24px);background:#fff;border-radius:44px;box-shadow:0 0 0 10px #0F2A3F,0 30px 70px -20px rgba(23,74,115,.5);position:relative;overflow:hidden}
+@media(max-width:430px){.device{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none}}
+.view{position:absolute;inset:0;display:none;flex-direction:column;background:#fff}
+.view.on{display:flex;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.pad{padding:28px 20px 20px}
+h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",sans-serif;margin:0;line-height:1.1}
+.sub{color:var(--muted)}
+/* login */
+.hero{background:linear-gradient(160deg,var(--aqua),#B9E3E8 60%,#fff);padding:72px 24px 36px;border-radius:0 0 36px 36px}
+.logo{width:56px;height:56px;border-radius:16px;background:var(--navy);display:grid;place-items:center;color:var(--aqua);font:800 26px "Bricolage Grotesque";margin-bottom:18px}
+.hero h1{font-size:34px;font-weight:800;color:var(--ink)}
+.hero p{margin:8px 0 0;color:#26495F}
+.form{padding:28px 24px;display:flex;flex-direction:column;gap:16px}
+.field label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.field input,.search input{width:100%;height:48px;border:1px solid #CBD5E1;border-radius:8px;padding:0 12px;font:inherit;color:var(--ink);background:#fff}
+.field input:focus,.search input:focus{border-color:var(--navy);outline:3px solid var(--aqua-soft)}
+.field.err input{border-color:var(--danger)}
+.field .msg{display:none;color:var(--danger);font-size:12px;margin:4px 0 0}
+.field.err .msg{display:block}
+.btn{border:0;border-radius:8px;padding:12px 16px;font-weight:700;font-size:16px;background:var(--navy);color:#fff;cursor:pointer;width:100%;transition:background .2s}
+.btn:hover:not(:disabled){background:#0F3A5C}
+.btn:disabled{background:#CBD5E1;color:#475569;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid #CBD5E1}
+.hint{font-size:12px;color:var(--muted);text-align:center}
+/* catalogo */
+.top{padding:28px 20px 12px;background:#fff}
+.top h2{font-size:26px;font-weight:800}
+.search{margin-top:14px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fchip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:14px;font-weight:500;cursor:pointer;color:var(--ink)}
+.fchip[aria-pressed="true"]{background:var(--aqua);border-color:var(--aqua);font-weight:700}
+.list{flex:1;overflow-y:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:16px}
+.card{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;width:100%;color:inherit;cursor:pointer;flex:none}
+.card:hover{border-color:var(--aqua);box-shadow:0 0 0 3px var(--aqua-soft)}
+.av{flex:none;width:48px;height:48px;border-radius:50%;background:var(--aqua);color:var(--ink);display:grid;place-items:center;font-weight:700}
+.card b{display:block}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--aqua-soft);color:var(--navy);font-size:12px;font-weight:500;margin:3px 0}
+.card em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px 12px}
+/* detalhes */
+.back{align-self:flex-start;border:0;background:none;color:var(--navy);font-weight:700;font-size:15px;cursor:pointer;padding:10px 20px 0;min-height:44px}
+.det{padding:8px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1;overflow-y:auto}
+.id{display:flex;gap:14px;align-items:center}
+.id .av{width:64px;height:64px;font-size:20px}
+.id h2{font-size:24px}
+.loc{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--aqua-soft);font-size:14px}
+.loc b{display:block}
+.topics{display:flex;flex-wrap:wrap;gap:6px}
+.topics span{padding:4px 10px;border-radius:8px;border:1px solid var(--line);font-size:13px}
+h3.s{font-size:16px;font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{min-height:56px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;font-size:14px;cursor:pointer;color:var(--ink);line-height:1.25}
+.slot[aria-pressed="true"]{background:var(--aqua);border-color:var(--aqua);font-weight:700}
+.foot{padding:14px 20px 20px;border-top:1px solid var(--line)}
+/* overlay */
+.overlay{position:absolute;inset:0;background:rgba(15,42,63,.55);display:none;place-items:center;padding:24px;z-index:5}
+.overlay.on{display:grid}
+.dialog{background:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;width:100%;animation:in .2s ease}
+.dialog h3{font-size:20px}
+/* confirmacao */
+.ok{width:72px;height:72px;border-radius:50%;background:var(--aqua);display:grid;place-items:center;margin:0 auto 6px;color:var(--ink);font-size:36px;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.6)}to{transform:none}}
+.sum{border:1px solid var(--line);border-radius:12px;padding:6px 16px}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sum div:last-child{border:0}
+.sum span{color:var(--muted)}
+.sum b{text-align:right}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="device" id="app">
+
+  <section class="view on" id="v-login" aria-label="Login">
+    <div class="hero"><div class="logo" aria-hidden="true">C</div><h1>ConectaMonitoria</h1><p>Encontre seu monitor e agende em segundos.</p></div>
+    <div class="form">
+      <div class="field" id="fEmail"><label for="email">E-mail institucional</label><input id="email" type="email" value="lucas.silva@unemat.br" autocomplete="off"><p class="msg">Use seu e-mail institucional (@unemat.br)</p></div>
+      <div class="field"><label for="senha">Senha</label><input id="senha" type="password" value="12345678"></div>
+      <button class="btn" id="entrar">Entrar</button>
+      <p class="hint">Protótipo com dados fictícios</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-catalogo" aria-label="Catálogo">
+    <div class="top"><h2>Olá, Lucas</h2><div class="sub">Qual disciplina você precisa reforçar?</div>
+      <div class="search"><input id="busca" type="search" placeholder="Buscar disciplina ou monitor" aria-label="Buscar disciplina ou monitor"></div></div>
+    <div class="filters" id="filters"></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="view" id="v-detalhes" aria-label="Detalhes">
+    <button class="back" data-go="catalogo">‹ Voltar</button>
+    <div class="det">
+      <div class="id"><span class="av" id="dAv"></span><div><h2 id="dNome"></h2><span class="tag" id="dDisc"></span></div></div>
+      <div class="loc"><span aria-hidden="true">📍</span><div><b>Local do atendimento</b><span id="dLoc"></span></div></div>
+      <div><h3 class="s">Tópicos atendidos</h3><div class="topics" id="dTop" style="margin-top:8px"></div></div>
+      <div><h3 class="s">Escolha um horário</h3><div class="slots" id="slots" style="margin-top:8px"></div></div>
+    </div>
+    <div class="foot"><button class="btn" id="agendar" disabled>Agendar Monitoria</button></div>
+  </section>
+
+  <section class="view" id="v-confirmacao" aria-label="Confirmação">
+    <div class="pad" style="padding-top:90px;flex:1">
+      <div class="ok" aria-hidden="true">✓</div>
+      <h2 style="text-align:center;font-size:28px;margin-bottom:22px">Monitoria Agendada!</h2>
+      <div class="sum">
+        <div><span>Monitor</span><b id="cM"></b></div>
+        <div><span>Disciplina</span><b id="cD"></b></div>
+        <div><span>Data e hora</span><b id="cH"></b></div>
+        <div><span>Local</span><b id="cL"></b></div>
+      </div>
+    </div>
+    <div class="foot" style="border:0"><button class="btn" data-go="catalogo">Voltar ao Catálogo</button></div>
+  </section>
+
+  <div class="overlay" id="overlay"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+    <h3 id="dlgT"></h3><div class="sub" id="dlgS"></div>
+    <button class="btn ghost" id="cancelar">Cancelar</button>
+    <button class="btn" id="confirmar">Confirmar</button>
+  </div></div>
+</div>
+
+<script>
+(function(){
+  var M=[
+    {i:"AC",n:"Ana Clara Souza",d:"Algoritmos e Programação I",a:"Algoritmos",loc:"Bloco B, Sala 12",t:["Variáveis","Laços","Funções","Vetores"],s:[["Ter","14h"],["Qua","16h"],["Qui","10h"]]},
+    {i:"MR",n:"Marcos Ribeiro",d:"Estruturas de Dados",a:"Estruturas",loc:"Remoto (link enviado por e-mail)",t:["Listas","Pilhas e filas","Árvores"],s:[["Seg","15h"],["Ter","14h"],["Sex","9h"]]},
+    {i:"JP",n:"Júlia Prado",d:"Cálculo I",a:"Cálculo",loc:"Bloco A, Sala 3",t:["Limites","Derivadas","Integrais"],s:[["Qua","10h"],["Qui","10h"],["Sex","14h"]]},
+    {i:"TL",n:"Tiago Lima",d:"Banco de Dados",a:"Banco de Dados",loc:"Remoto (link enviado por e-mail)",t:["Modelagem","SQL","Normalização"],s:[["Ter","16h"],["Qui","15h"],["Sex","15h"]]},
+    {i:"BS",n:"Beatriz Santos",d:"Algoritmos e Programação I",a:"Algoritmos",loc:"Bloco B, Sala 8",t:["Condicionais","Matrizes","Recursão"],s:[["Seg","18h"],["Qua","16h"],["Qui","18h"]]}
+  ];
+  var DIAS={Seg:"Segunda-feira",Ter:"Terça-feira",Qua:"Quarta-feira",Qui:"Quinta-feira",Sex:"Sexta-feira"};
+  var areas=["Todas","Algoritmos","Estruturas","Cálculo","Banco de Dados"];
+  var area="Todas",cur=null,sel=null;
+  function $(id){return document.getElementById(id)}
+  function show(n){
+    document.querySelectorAll(".view").forEach(function(v){v.classList.remove("on")});
+    $("v-"+n).classList.add("on");$("overlay").classList.remove("on");
+  }
+  function renderFilters(){
+    $("filters").innerHTML="";
+    areas.forEach(function(a){
+      var b=document.createElement("button");b.className="fchip";b.textContent=a;
+      b.setAttribute("aria-pressed",String(a===area));
+      b.onclick=function(){area=a;renderFilters();renderList()};
+      $("filters").appendChild(b);
+    });
+  }
+  function renderList(){
+    var q=$("busca").value.trim().toLowerCase(),box=$("list");box.innerHTML="";
+    var r=M.filter(function(m){
+      return (area==="Todas"||m.a===area)&&(!q||(m.n+" "+m.d).toLowerCase().indexOf(q)>-1);
+    });
+    if(!r.length){box.innerHTML='<div class="empty">Nenhum monitor encontrado. Tente outra disciplina ou limpe o filtro.</div>';return}
+    r.forEach(function(m){
+      var b=document.createElement("button");b.className="card";
+      b.innerHTML='<span class="av">'+m.i+'</span><span><b>'+m.n+'</b><span class="tag">'+m.d+'</span><em>'+m.s[0][0]+', '+m.s[0][1]+' · '+(m.loc.indexOf("Remoto")===0?"Remoto":m.loc)+'</em></span>';
+      b.onclick=function(){open(m)};
+      box.appendChild(b);
+    });
+  }
+  function open(m){
+    cur=m;sel=null;
+    $("dAv").textContent=m.i;$("dNome").textContent=m.n;$("dDisc").textContent=m.d;$("dLoc").textContent=m.loc;
+    $("dTop").innerHTML=m.t.map(function(t){return "<span>"+t+"</span>"}).join("");
+    var s=$("slots");s.innerHTML="";
+    m.s.forEach(function(x){
+      var b=document.createElement("button");b.className="slot";b.setAttribute("aria-pressed","false");
+      b.innerHTML=x[0]+"<br>"+x[1];
+      b.onclick=function(){
+        s.querySelectorAll(".slot").forEach(function(o){o.setAttribute("aria-pressed","false")});
+        b.setAttribute("aria-pressed","true");sel=x;$("agendar").disabled=false;
+      };
+      s.appendChild(b);
+    });
+    $("agendar").disabled=true;show("detalhes");
+  }
+  document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-go"))}});
+  $("entrar").onclick=function(){
+    var ok=/@unemat\.br$/i.test($("email").value.trim());
+    $("fEmail").classList.toggle("err",!ok);
+    if(ok){area="Todas";$("busca").value="";renderFilters();renderList();show("catalogo")}
+  };
+  $("busca").oninput=renderList;
+  $("agendar").onclick=function(){
+    if(!sel)return;
+    $("dlgT").textContent="Confirmar agendamento para "+sel[0]+", "+sel[1]+"?";
+    $("dlgS").textContent=cur.d+" com "+cur.n+" · "+cur.loc;
+    $("overlay").classList.add("on");
+  };
+  $("cancelar").onclick=function(){$("overlay").classList.remove("on")};
+  $("overlay").onclick=function(e){if(e.target===this)this.classList.remove("on")};
+  $("confirmar").onclick=function(){
+    $("cM").textContent=cur.n;$("cD").textContent=cur.d;
+    $("cH").textContent=DIAS[sel[0]]+", "+sel[1];$("cL").textContent=cur.loc;show("confirmacao");
+  };
+})();
+</script>
+</body>
+</html>
